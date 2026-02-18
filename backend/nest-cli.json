@@ -1,0 +1,11 @@
+{
+  "name": "nest-cli",
+  "version": "10.0.0",
+  "description": "Nest CLI",
+  "bin": {
+    "nest": "bin/nest.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

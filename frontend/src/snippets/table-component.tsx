@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type SVGProps } from 'react'
 import { colors } from '../assets/colors'
 import { PopupSmall } from './popup-small'
 import { Table } from '../components/Table'
@@ -16,7 +16,7 @@ interface TableComponentProps<T> {
     actions?: Array<{
         label: string
         key: string
-        icon?: React.SVGProps<SVGSVGElement>
+        icon?: React.SVGProps<SVGSVGElement> | React.ReactNode | any
         bgColor?: string
         hoverColor?: string
         onClick: (rowData: T) => void
@@ -24,7 +24,7 @@ interface TableComponentProps<T> {
     title?: string
 }
 
-export const TableComponent = <T extends { id: number }>({
+export const TableComponent = <T extends {}>({
     data,
     columns,
     actions = [],
@@ -55,14 +55,8 @@ export const TableComponent = <T extends { id: number }>({
                 ]}
             />
 
-            <div style={{
-                marginTop: '20px',
-                padding: '10px',
-                backgroundColor: '#f0fdf4',
-                borderLeft: `4px solid ${colors.priority.low}`,
-                borderRadius: '4px'
-            }}>
-                <p style={{ margin: 0, color: '#166534', fontSize: '14px' }}>
+            <div style={{borderLeft: `4px solid ${colors.priority.low}`}} className='total-item-wrapper'>
+                <p className='total-todo-item'>
                     Total: <strong>{data.length} items</strong>
                 </p>
             </div>
@@ -70,20 +64,34 @@ export const TableComponent = <T extends { id: number }>({
             <PopupSmall
                 isOpen={isDetailOpen}
                 onClose={() => setIsDetailOpen(false)}
-                title="Item Details"
+                title="Detail View"
             >
                 {selectedRow && (
-                    <div>
-                        {Object.entries(selectedRow).map(([key, value]) => (
-                            <div key={key} style={{ marginBottom: '16px' }}>
-                                <p style={{ marginTop: 0, marginBottom: '4px', fontWeight: 'bold', color: colors.neutral.dark }}>
-                                    {key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1')}
-                                </p>
-                                <p style={{ margin: 0, color: colors.neutral.text }}>
-                                    {typeof value === 'object' ? JSON.stringify(value) : String(value)}
-                                   </p>
+                    <div className='todo-details'>
+                        {(selectedRow as any).title && (
+                            <div className="todo-header">
+                                <h3 style={{ margin: 0 }}>{(selectedRow as any).title}</h3>
                             </div>
-                        ))}
+                        )}
+                        {(selectedRow as any).description && (
+                            <div className="todo-field">
+                                <p className='field-title'>Description:</p>
+                                <p className='field-content'>{(selectedRow as any).description}</p>
+                            </div>
+                        )}
+                        {(selectedRow as any).status && (
+                            <div className="todo-field">
+                                <p className='field-title'>Status:</p>
+                                <span className='field-status'>
+                                    {(selectedRow as any).status}
+                                    <div className={`status-icon ${(selectedRow as any).status}`}>
+                                        {(selectedRow as any).status === 'pending' && icons.pending}
+                                        {(selectedRow as any).status === 'completed' && icons.completed}
+                                        {(selectedRow as any).status === 'in-progress' && icons.inprogress}
+                                    </div>
+                                </span>
+                            </div>
+                        )}
                     </div>
                 )}
             </PopupSmall>

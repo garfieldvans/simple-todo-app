@@ -12,15 +12,17 @@ interface TodoItem {
   _id: string
   title: string
   description: string
-  status: 'pending' | 'completed' | 'in-progress'
-  priority: 'low' | 'medium' | 'high'
+  status: 'pending' | 'completed' | 'in-progress' | string
+  priority: 'low' | 'medium' | 'high' | string
+  completed?: boolean
 }
 
-interface FormData extends Record<string, string> {
+interface FormData extends Record<string, string | boolean | undefined> {
   title: string
   description: string
   status: string
   priority: string
+  completed?: boolean | undefined
 }
 
 function App() {
@@ -60,7 +62,7 @@ function App() {
     fetchData()
   }, [])
 
-  const handleFormChange = (field: string, value: string) => {
+  const handleFormChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
@@ -69,7 +71,8 @@ function App() {
       title: '',
       description: '',
       status: 'pending',
-      priority: 'low'
+      priority: 'low',
+      completed: false
     })
     setEditingId(null)
     setInitialData(null)
@@ -94,6 +97,10 @@ function App() {
     if (!editingId) return
 
     try {
+      if (formData.status === 'completed') {
+        formData.completed = true;
+        console.log(formData)
+      }
       await apiFetch.put(`/todos/${editingId}`, formData)
 
       const updatedData = apiData.map(item =>
@@ -126,7 +133,8 @@ function App() {
       title: item.title,
       description: item.description,
       status: item.status,
-      priority: item.priority
+      priority: item.priority,
+      completed: item.completed
     }
 
     setFormData(data)
@@ -164,13 +172,14 @@ function App() {
         />
       </PopupSmall>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
-        <h2>Todo List</h2>
+      <div className='header-wrapper'>
+        <h2 className='list-title'>My To Do List</h2>
         <button
           onClick={() => {
             resetForm()
             setShowAddModal(true)
           }}
+          className='add-new-btn'
           style={{
             padding: '10px 16px',
             backgroundColor: '#059669',
@@ -185,6 +194,49 @@ function App() {
         >
           {icons.add} Add New Task
         </button>
+      </div>
+
+      <div className="search-wrapper">
+        <input
+          type="text"
+          placeholder="Search tasks..."
+          className="search-input"
+          onChange={(e) => {
+            const query = e.target.value.toLowerCase()
+            const filtered = apiData.filter(item =>
+              item.title.toLowerCase().includes(query) ||
+              item.description.toLowerCase().includes(query) ||
+              item.status.toLowerCase().includes(query) ||
+              item.priority.toLowerCase().includes(query)
+            )
+            setTableData(filtered)
+          }}
+        />
+
+        {/* filter by */}
+        <div className="filter-by">
+          <div className="filter-icon">
+            {icons.sort}
+          </div>
+          <select
+            id='filter-status'
+            onChange={(e) => {
+              const value = e.target.value
+              if (value === 'all') {
+                setTableData(apiData)
+              } else {
+                const filtered = apiData.filter(item => item.status === value)
+                setTableData(filtered)
+              }
+            }}
+            className="filter-select"
+          >
+            <option className='filter-option' value="all">Status</option>
+            <option className='filter-option' value="pending">Pending</option>
+            <option className='filter-option' value="in-progress">In Progress</option>
+            <option className='filter-option' value="completed">Completed</option>
+          </select>
+        </div>
       </div>
 
       <TableComponent

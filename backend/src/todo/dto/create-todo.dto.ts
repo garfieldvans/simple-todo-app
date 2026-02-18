@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsDateString } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsDateString, IsBoolean } from 'class-validator';
 
 export class CreateTodoDto {
   @IsString()
@@ -7,6 +7,10 @@ export class CreateTodoDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  completed?: boolean;
 
   @IsOptional()
   @IsEnum(['low', 'medium', 'high'])

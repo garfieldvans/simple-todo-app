@@ -11,7 +11,7 @@ export const TODO_FORM_FIELDS  =
     name: 'description',
     label: 'Description',
     type: 'textarea',
-    required: true,
+    required: false,
     placeholder: 'Enter task description'
   },
   status:{

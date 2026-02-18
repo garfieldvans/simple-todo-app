@@ -13,9 +13,9 @@ export interface FieldConfig {
 
 interface FormBuilderProps {
   fields: FieldConfig[]
-  formData: Record<string, string>
-  initialData?: Record<string, string> // untuk edit comparison
-  onFormChange: (field: string, value: string) => void
+  formData: Record<string, string | boolean | undefined>
+  initialData?: Record<string, string | boolean | undefined> // untuk edit comparison
+  onFormChange: (field: string, value: string | boolean) => void
   isEdit?: boolean
   onSubmit: () => void
   onCancel: () => void
@@ -67,7 +67,7 @@ export function FormBuilder({
           {field.type === "text" && (
             <input
               type="text"
-              value={formData[field.name] || ""}
+              value={`${formData[field.name] || ""}`}
               onChange={(e) => onFormChange(field.name, e.target.value)}
               placeholder={field.placeholder}
               style={inputStyle}
@@ -76,7 +76,7 @@ export function FormBuilder({
 
           {field.type === "textarea" && (
             <textarea
-              value={formData[field.name] || ""}
+              value={`${formData[field.name] || ""}`}
               onChange={(e) => onFormChange(field.name, e.target.value)}
               placeholder={field.placeholder}
               style={{
@@ -89,7 +89,7 @@ export function FormBuilder({
 
           {field.type === "select" && (
             <select
-              value={formData[field.name] || ""}
+              value={`${formData[field.name] || ""}`}
               onChange={(e) => onFormChange(field.name, e.target.value)}
               style={inputStyle}
             >
@@ -105,7 +105,7 @@ export function FormBuilder({
           {field.type === "date" && (
             <input
               type="date"
-              value={formData[field.name] || ""}
+              value={`${formData[field.name] || ""}`}
               onChange={(e) => onFormChange(field.name, e.target.value)}
               style={inputStyle}
             />

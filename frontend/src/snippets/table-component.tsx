@@ -55,7 +55,7 @@ export const TableComponent = <T extends {}>({
                 ]}
             />
 
-            <div style={{borderLeft: `4px solid ${colors.priority.low}`}} className='total-item-wrapper'>
+            <div style={{ borderLeft: `4px solid ${colors.priority.low}` }} className='total-item-wrapper'>
                 <p className='total-todo-item'>
                     Total: <strong>{data.length} items</strong>
                 </p>
@@ -89,6 +89,14 @@ export const TableComponent = <T extends {}>({
                                         {(selectedRow as any).status === 'completed' && icons.completed}
                                         {(selectedRow as any).status === 'in-progress' && icons.inprogress}
                                     </div>
+                                </span>
+                            </div>
+                        )}
+                        {(selectedRow as any).priority && (
+                            <div className="todo-field">
+                                <p className='field-title'>Priority:</p>
+                                <span className='field-priority'>
+                                    {(selectedRow as any).priority}
                                 </span>
                             </div>
                         )}

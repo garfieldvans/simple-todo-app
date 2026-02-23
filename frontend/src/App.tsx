@@ -9,7 +9,7 @@ import { icons } from './assets/icons'
 import { TODO_FORM_FIELDS } from './templates/todo-data-template'
 
 interface TodoItem {
-  _id: string
+  id: string
   title: string
   description: string
   status: 'pending' | 'completed' | 'in-progress' | string
@@ -48,7 +48,7 @@ function App() {
     const fetchData = async () => {
       try {
         setLoading(true)
-        const response = await apiFetch.get('/todos')
+        const response = await apiFetch.get('/')
         const data = (response as any).data || response || []
         setApiData(data)
         setTableData(data)
@@ -80,7 +80,7 @@ function App() {
 
   const handleAddTask = async () => {
     try {
-      const response = await apiFetch.post('/todos', formData)
+      const response = await apiFetch.post('/', formData)
       const newItem = (response as any).data || response
 
       setApiData(prev => [...prev, newItem])
@@ -101,10 +101,10 @@ function App() {
         formData.completed = true;
         console.log(formData)
       }
-      await apiFetch.put(`/todos/${editingId}`, formData)
+      await apiFetch.put(`/${editingId}`, formData)
 
       const updatedData = apiData.map(item =>
-        item._id === editingId ? { ...item, ...formData } : item
+        item.id === editingId ? { ...item, ...formData } : item
       )
 
       setApiData(updatedData)
@@ -119,8 +119,8 @@ function App() {
 
   const handleDelete = async (id: string) => {
     try {
-      await apiFetch.delete(`/todos/${id}`)
-      const newData = apiData.filter(item => item._id !== id)
+      await apiFetch.delete(`/${id}`)
+      const newData = apiData.filter(item => item.id !== id)
       setApiData(newData)
       setTableData(newData)
     } catch {
@@ -139,7 +139,7 @@ function App() {
 
     setFormData(data)
     setInitialData(data)
-    setEditingId(item._id)
+    setEditingId(item.id)
     setShowEditModal(true)
   }
 
@@ -256,7 +256,7 @@ function App() {
             hoverColor: colors.priority.high,
             onClick: (row) => {
               if (confirm(`Delete "${row.title}"?`)) {
-                handleDelete(row._id)
+                handleDelete(row.id)
               }
             }
           },

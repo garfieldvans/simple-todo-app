@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from './../prisma/prisma.module'
 import { TodoModule } from './todo/todo.module';
 
 @Module({
@@ -8,10 +8,9 @@ import { TodoModule } from './todo/todo.module';
     ConfigModule.forRoot({
       envFilePath: '.env',
       isGlobal: true,
+      
     }),
-    MongooseModule.forRoot(
-      process.env.MONGODB_URI,
-    ),
+    PrismaModule,
     TodoModule,
   ],
 })

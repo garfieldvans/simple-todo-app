@@ -1,47 +1,62 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Todo } from './schemas/todo.schema';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 
 @Injectable()
 export class TodoService {
-  constructor(@InjectModel(Todo.name) private todoModel: Model<Todo>) {}
+  constructor(private prisma: PrismaService) {}
 
-  async create(createTodoDto: CreateTodoDto): Promise<Todo> {
-    const createdTodo = new this.todoModel(createTodoDto);
-    console.log('Creating Todo:', createdTodo);
-    return createdTodo.save();
+  async create(createTodoDto: CreateTodoDto) {
+    return this.prisma.todo.create({
+      data: createTodoDto,
+    });
   }
 
-  async findAll(): Promise<Todo[]> {
-    return this.todoModel.find().sort({ createdAt: -1 });
+  async findAll() {
+    return this.prisma.todo.findMany({
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
   }
 
-  async findById(id: string): Promise<Todo> {
-    console.log('Finding Todo by ID:', id);
-    return this.todoModel.findById(id);
+  async findById(id: number) {
+    return this.prisma.todo.findUnique({
+      where: { id },
+    });
   }
 
-  async update(id: string, updateTodoDto: UpdateTodoDto): Promise<Todo> {
-    return this.todoModel.findByIdAndUpdate(id, updateTodoDto, { new: true });
+  async update(id: number, updateTodoDto: UpdateTodoDto) {
+    return this.prisma.todo.update({
+      where: { id },
+      data: updateTodoDto,
+    });
   }
 
-  async delete(id: string): Promise<Todo> {
-    return this.todoModel.findByIdAndDelete(id);
+  async delete(id: number) {
+    return this.prisma.todo.delete({
+      where: { id },
+    });
   }
 
-  async findByStatus(completed: boolean): Promise<Todo[]> {
-    return this.todoModel.find({ completed }).sort({ createdAt: -1 });
+  async findByStatus(completed: boolean) {
+    return this.prisma.todo.findMany({
+      where: { completed },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
-  async toggleComplete(id: string): Promise<Todo> {
-    const todo = await this.todoModel.findById(id);
-    if (!todo) {
-      return null;
-    }
-    todo.completed = !todo.completed;
-    return todo.save();
+  async toggleComplete(id: number) {
+    const todo = await this.prisma.todo.findUnique({
+      where: { id },
+    });
+
+    if (!todo) return null;
+
+    return this.prisma.todo.update({
+      where: { id },
+      data: { completed: !todo.completed },
+    });
   }
 }

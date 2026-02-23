@@ -1,12 +1,11 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
 import { TodoController } from './todo.controller';
 import { TodoService } from './todo.service';
-import { Todo, TodoSchema } from './schemas/todo.schema';
+import { PrismaModule } from '../../prisma/prisma.module';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Todo.name, schema: TodoSchema }])],
-  controllers: [TodoController],
+  imports: [PrismaModule],
   providers: [TodoService],
+  controllers: [TodoController],
 })
 export class TodoModule {}

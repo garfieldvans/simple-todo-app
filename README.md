@@ -1,104 +1,122 @@
-# 📝 Simple Todo App
+# 📝 Simple Todo App  
+> Fullstack TypeScript Application — NestJS + Prisma + PostgreSQL + React (Vite)
 
-A modern fullstack one-page Todo List application built with a TypeScript-first architecture.
+A modern fullstack Todo application built with a TypeScript-first architecture using clean API design, modular backend structure, and scalable monorepo setup.
 
-This project demonstrates clean API design, modular backend structure, typed frontend integration, and a scalable monorepo setup using npm workspaces.
-
----
-
-## 🚀 Project Overview
-
-This application allows users to:
-
-- Create, update, and delete todos
-- Set todos as completed or pending
-- Assign priority levels (low, medium, high)
-- Search todos
-
-The system is designed with clear separation between API and client while maintaining a unified development workflow.
+This project demonstrates real-world backend architecture patterns, ORM-based database management, and typed frontend integration.
 
 ---
 
-# 🏗 Architecture
+## 🚀 Architecture Overview
 
 ```
 React (Vite + TypeScript)
         ↓ REST API (JSON)
 NestJS Backend
         ↓
-MongoDB (Mongoose)
+Prisma ORM
+        ↓
+PostgreSQL
 ```
 
-Monorepo managed using npm workspaces.
+Monorepo managed using **npm workspaces**.
 
 ---
 
-# 📦 Tech Stack
+## ✨ Features
 
-## Backend
+- Create, update, and delete todos
+- Toggle completion state
+- Filter todos by status
+- Priority levels (low, medium, high)
+- Clean RESTful API design
+- Type-safe database access via Prisma
+- Environment-based configuration
 
-- NestJS ^10.x
-- MongoDB ^6.x
-- Mongoose ^7.x
-- class-validator ^0.14.x
+---
+
+## 🛠 Tech Stack
+
+### Backend
+- NestJS
+- Prisma ORM
+- PostgreSQL
+- class-validator
 - TypeScript
-- Node.js >= 18
+- Node.js 18+
 
-## Frontend
+### Frontend
+- React 18
+- TypeScript
+- Vite
 
-- React ^18.x
-- TypeScript ^5.x
-- Vite ^5.x
-
-## Tooling
-
-- npm workspaces
+### Tooling
+- npm workspaces (monorepo)
 - concurrently
 - ESLint
 - Prettier
 
 ---
 
-# 📁 Project Structure
+## 📂 Project Structure
 
 ```
 simple-todo-app/
-├─ backend/              # NestJS API
-│  ├─ src/
-│  ├─ .env
-│  └─ package.json
 │
-├─ frontend/             # React + Vite + TS
-│  ├─ src/
-│  ├─ .env
-│  └─ package.json
+├── backend/
+│   ├── prisma/
+│   │   └── schema.prisma
+│   ├── src/
+│   ├── .env
+│   └── package.json
 │
-├─ package.json          # Workspace configuration
-└─ README.md
+├── frontend/
+│   ├── src/
+│   ├── .env
+│   └── package.json
+│
+├── package.json
+└── README.md
 ```
 
 ---
 
-# ⚙️ Installation & Setup
+## ⚙️ Getting Started
 
-## 1️⃣ Clone Repository
+### 1️⃣ Clone Repository
 
 ```bash
 git clone https://github.com/garfieldvans/simple-todo-app.git
 cd simple-todo-app
 ```
 
-## 2️⃣ Install Dependencies
+---
+
+### 2️⃣ Install Dependencies
+
+From root:
 
 ```bash
 npm install
 ```
 
-This project uses npm workspaces, so all dependencies are installed from the root directory.
+Because this project uses npm workspaces, all dependencies are installed automatically.
 
-## 3️⃣ Environment Variables
+---
 
-### Backend
+## 🗄 Database Setup (PostgreSQL)
+
+Make sure PostgreSQL is installed and running.
+
+Create a new database:
+
+```sql
+CREATE DATABASE simple_todo;
+```
+
+---
+
+### Backend Environment Setup
 
 Create:
 
@@ -110,10 +128,25 @@ Example:
 
 ```
 PORT=3000
-MONGODB_URI=mongodb://localhost:27017/todo-app
+DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/simple_todo?schema=public
 ```
 
-### Frontend
+---
+
+### Run Prisma Migration
+
+```bash
+cd backend
+npx prisma migrate dev --name init
+```
+
+This will:
+- Create database tables
+- Generate Prisma Client
+
+---
+
+## 🌐 Frontend Environment Setup
 
 Create:
 
@@ -124,133 +157,119 @@ frontend/.env
 Example:
 
 ```
-VITE_API_URL=http://localhost:5173
+VITE_API_URL=http://localhost:3000/api/todos
 ```
+
+⚠ Must start with `VITE_`
+
+Restart frontend after editing.
 
 ---
 
-# 🏃 Running the Application
+## ▶ Running the Application
 
-All commands are executed from the root directory.
+From root directory:
 
-## ▶ Run Backend Only
-
+### Run backend only
 ```bash
 npm run dev:be
 ```
 
-API runs on:
-
-```
-http://localhost:3000
-```
-
-## ▶ Run Frontend Only
-
+### Run frontend only
 ```bash
 npm run dev:fe
 ```
 
-Frontend runs on:
-
-```
-http://localhost:5173
-```
-
-## 🔥 Run Both (Recommended)
-
+### Run both (recommended)
 ```bash
 npm run dev
 ```
 
----
+Backend runs at:
+```
+http://localhost:3000
+```
 
-# 🏗 Production Build
-
-Build both applications:
-
-```bash
-npm run build
+Frontend runs at:
+```
+http://localhost:5173
 ```
 
 ---
 
-# 🔍 Example API Endpoints
+## 📡 API Endpoints
 
-| Method | Endpoint        | Description        |
-|--------|-----------------|-------------------|
-| GET    | /todos          | Get all todos     |
-| POST   | /todos          | Create new todo   |
-| PATCH  | /todos/:id      | Update todo       |
-| DELETE | /todos/:id      | Delete todo       |
+| Method | Endpoint | Description |
+|--------|----------|------------|
+| GET | /todos | Get all todos |
+| GET | /todos?status=completed | Filter by status |
+| POST | /todos | Create new todo |
+| PUT | /todos/:id | Update todo |
+| DELETE | /todos/:id | Delete todo |
+| PUT | /todos/:id/toggle | Toggle completion |
 
-Example response:
+---
+
+## 📦 Example Response
 
 ```json
 {
-  "_id": "65a8c1d123abc",
-  "title": "Finish test",
-  "description":" finishing test",
+  "id": 1,
+  "title": "Finish migration",
+  "description": "Switch MongoDB to PostgreSQL",
   "completed": false,
   "priority": "high",
-  "status":"in-progress",
-  "dueDate": "2026-02-20T00:00:00.000Z"
+  "status": "in-progress",
+  "createdAt": "2026-02-23T02:30:00.000Z"
 }
 ```
 
 ---
 
-# 🧠 Technical Decisions
+## 🧠 Engineering Decisions
 
-## 1️⃣ Monorepo with npm Workspaces
+### Prisma over raw SQL
+- Type-safe queries
+- Automatic migrations
+- Strong TypeScript integration
+- Cleaner data layer abstraction
 
-Backend and frontend are managed in a single repository to:
+### PostgreSQL over NoSQL
+- Structured relational data
+- Better scalability for production
+- Strong consistency guarantees
 
-- Centralize dependency management
-- Simplify development workflow
-- Maintain clear separation of concerns
-- Enable easier scaling in the future
+### Monorepo Architecture
+- Centralized dependency management
+- Clear separation between frontend and backend
+- Easier future scalability
 
-## 2️⃣ MongoDB + Mongoose
-
-MongoDB was selected for:
-
-- Flexible schema design
-- Rapid prototyping
-- Simple integration with NestJS
-
-Mongoose provides schema validation and structured modeling for todo data.
-
-## 3️⃣ Full TypeScript Stack
-
-TypeScript is used across backend and frontend to:
-
-- Ensure type safety
-- Improve maintainability
-- Reduce runtime errors
-- Provide better refactoring support
+### Full TypeScript Stack
+- Shared type safety across layers
+- Safer refactoring
+- Improved developer experience
 
 ---
 
-# 🧪 Future Improvements ?
+## 🚀 Future Improvements
 
-- User authentication (JWT)
-- Pagination 
-- Unit & integration testing
-- Docker containerization
-- CI/CD setup
+- JWT Authentication
+- Pagination
+- Testing (Unit & Integration)
+- Docker support
+- CI/CD pipeline
 - Cloud deployment
 
 ---
 
-# 📌 Requirements
+## 📋 Requirements
 
 - Node.js >= 18
 - npm >= 9
-- MongoDB (local or cloud)
+- PostgreSQL >= 14
 
 ---
 
-# 📄 License
+## 📄 License
 
 MIT

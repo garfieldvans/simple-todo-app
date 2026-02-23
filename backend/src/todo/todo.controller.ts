@@ -9,14 +9,14 @@ import {
   Query,
   HttpStatus,
   HttpCode,
-  BadRequestException,
   NotFoundException,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { TodoService } from './todo.service';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 
-@Controller('todos')
+@Controller('api/todos')
 export class TodoController {
   constructor(private readonly todoService: TodoService) {}
 
@@ -36,12 +36,8 @@ export class TodoController {
     return this.todoService.findAll();
   }
 
-  @Get('/:id')
-  async findOne(@Param('id') id: string) {
-    if (!id.match(/^[0-9a-fA-F]{24}$/)) {
-      throw new BadRequestException('Invalid ID format');
-    }
-
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     const todo = await this.todoService.findById(id);
     if (!todo) {
       throw new NotFoundException(`Todo with ID ${id} not found`);
@@ -49,15 +45,11 @@ export class TodoController {
     return todo;
   }
 
-  @Put('/:id')
+  @Put(':id')
   async update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateTodoDto: UpdateTodoDto,
   ) {
-    if (!id.match(/^[0-9a-fA-F]{24}$/)) {
-      throw new BadRequestException('Invalid ID format');
-    }
-
     const updatedTodo = await this.todoService.update(id, updateTodoDto);
     if (!updatedTodo) {
       throw new NotFoundException(`Todo with ID ${id} not found`);
@@ -65,13 +57,9 @@ export class TodoController {
     return updatedTodo;
   }
 
-  @Delete('/:id')
+  @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  async delete(@Param('id') id: string) {
-    if (!id.match(/^[0-9a-fA-F]{24}$/)) {
-      throw new BadRequestException('Invalid ID format');
-    }
-
+  async delete(@Param('id', ParseIntPipe) id: number) {
     const deletedTodo = await this.todoService.delete(id);
     if (!deletedTodo) {
       throw new NotFoundException(`Todo with ID ${id} not found`);
@@ -79,12 +67,8 @@ export class TodoController {
     return { message: 'Todo deleted successfully', data: deletedTodo };
   }
 
-  @Put('/:id/toggle')
-  async toggleComplete(@Param('id') id: string) {
-    if (!id.match(/^[0-9a-fA-F]{24}$/)) {
-      throw new BadRequestException('Invalid ID format');
-    }
-
+  @Put(':id/toggle')
+  async toggleComplete(@Param('id', ParseIntPipe) id: number) {
     const todo = await this.todoService.toggleComplete(id);
     if (!todo) {
       throw new NotFoundException(`Todo with ID ${id} not found`);
